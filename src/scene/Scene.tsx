@@ -1,6 +1,7 @@
 import { Suspense, useEffect } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Bloom, EffectComposer, Vignette, Noise } from '@react-three/postprocessing'
+import { Bloom, BrightnessContrast, ChromaticAberration, DepthOfField, EffectComposer, HueSaturation, N8AO, Noise, Vignette } from '@react-three/postprocessing'
+import { Ink, LookMaterials, RealEnvironment, type Look } from './looks'
 import * as THREE from 'three'
 import { Room } from './Room'
 import { Crates } from './Crates'
@@ -58,7 +59,43 @@ function CameraRig() {
   return null
 }
 
+const LOOK_BG: Record<Look, string> = { classic: '#0b0908', toon: '#1b1220', real: '#060504' }
+
+function Effects({ look }: { look: Look }) {
+  if (look === 'toon') {
+    return (
+      <EffectComposer multisampling={0} key="toon">
+        <Ink thickness={2} />
+        <Bloom mipmapBlur intensity={0.55} luminanceThreshold={0.8} luminanceSmoothing={0.15} />
+        <HueSaturation saturation={0.08} />
+        <Vignette eskil={false} offset={0.35} darkness={0.45} />
+      </EffectComposer>
+    )
+  }
+  if (look === 'real') {
+    return (
+      <EffectComposer multisampling={0} key="real">
+        <N8AO aoRadius={0.35} distanceFalloff={0.6} intensity={3} quality="high" halfRes={false} />
+        <DepthOfField worldFocusDistance={1.8} worldFocusRange={1.1} bokehScale={2.2} />
+        <Bloom mipmapBlur intensity={0.45} luminanceThreshold={0.85} luminanceSmoothing={0.3} />
+        <BrightnessContrast brightness={0.02} contrast={0.14} />
+        <ChromaticAberration offset={new THREE.Vector2(0.0006, 0.0004)} radialModulation modulationOffset={0.3} />
+        <Noise opacity={0.025} />
+        <Vignette eskil={false} offset={0.25} darkness={0.85} />
+      </EffectComposer>
+    )
+  }
+  return (
+    <EffectComposer multisampling={4} key="classic">
+      <Bloom mipmapBlur intensity={0.7} luminanceThreshold={0.75} luminanceSmoothing={0.2} />
+      <Noise opacity={0.035} />
+      <Vignette eskil={false} offset={0.2} darkness={0.75} />
+    </EffectComposer>
+  )
+}
+
 export function Scene() {
+  const look = useStore((s) => s.look)
   return (
     <Canvas
       shadows
@@ -75,10 +112,12 @@ export function Scene() {
         if (s.heldId && !s.dragging) s.putBack()
       }}
     >
-      <color attach="background" args={['#0b0908']} />
-      <fog attach="fog" args={['#0b0908', 4, 11]} />
+      <color attach="background" args={[LOOK_BG[look]]} />
+      <fog attach="fog" args={[LOOK_BG[look], 4, 11]} />
       <Conductor />
       <CameraRig />
+      <LookMaterials look={look} />
+      {look === 'real' && <RealEnvironment dimTarget={0.85} />}
       <Suspense fallback={null}>
         <Lights />
         <Room />
@@ -89,11 +128,7 @@ export function Scene() {
         <HeldRecord />
         <Dust />
       </Suspense>
-      <EffectComposer multisampling={4}>
-        <Bloom mipmapBlur intensity={0.7} luminanceThreshold={0.75} luminanceSmoothing={0.2} />
-        <Noise opacity={0.035} />
-        <Vignette eskil={false} offset={0.2} darkness={0.75} />
-      </EffectComposer>
+      <Effects look={look} />
     </Canvas>
   )
 }

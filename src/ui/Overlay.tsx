@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { getFamily, isPlaying, useStore } from '../store'
 import { FAMILIES, PROFILES, type Family } from '../genre'
 import { getClientId, isLoggedIn, redirectUri, setClientId } from '../spotify/auth'
+import { LOOKS } from '../scene/looks'
 
 export function Overlay() {
   return (
@@ -30,6 +31,7 @@ function TopBar() {
         rekkerd
       </div>
       <div className="source">
+        <LookPicker />
         <span className={`chip ${source}`}>
           {source === 'spotify' ? 'Spotify' : 'Demo crate'} · {count} {count === 1 ? 'record' : 'records'}
         </span>
@@ -50,6 +52,19 @@ function TopBar() {
       </div>
       {open && <ConnectPanel onClose={() => setOpen(false)} />}
     </header>
+  )
+}
+
+function LookPicker() {
+  const look = useStore((s) => s.look)
+  return (
+    <div className="seg" role="radiogroup" aria-label="Look">
+      {LOOKS.map((l) => (
+        <button key={l.id} role="radio" aria-checked={look === l.id} className={look === l.id ? 'on' : ''} onClick={() => useStore.getState().setLook(l.id)}>
+          {l.label}
+        </button>
+      ))}
+    </div>
   )
 }
 

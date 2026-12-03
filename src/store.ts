@@ -4,6 +4,7 @@ import { familyFromGenres, PROFILES, type Family, type Profile } from './genre'
 import { demoLibrary } from './demo/library'
 import { DemoDeck, SpotifyDeck, type Deck, type DeckEvents } from './decks'
 import { setAnalyser } from './audio/signal'
+import { initialLook, type Look } from './scene/looks'
 import * as auth from './spotify/auth'
 import { enrichGenres, fetchLibrary } from './spotify/api'
 
@@ -41,6 +42,7 @@ interface State {
   genreRev: number
   /** Recently played album ids, newest first (shown on the wall ledge). */
   recent: string[]
+  look: Look
 }
 
 interface Actions {
@@ -63,6 +65,7 @@ interface Actions {
   toggleMic(): Promise<void>
   setVolume(v: number): void
   notify(text: string, kind?: 'info' | 'error'): void
+  setLook(look: Look): void
 }
 
 export type Store = State & Actions
@@ -152,6 +155,7 @@ export const useStore = create<Store>((set, get) => {
     toast: null,
     genreRev: 0,
     recent: [],
+    look: initialLook(),
 
     async boot() {
       if (booted) return
@@ -355,6 +359,11 @@ export const useStore = create<Store>((set, get) => {
     setVolume(v) {
       deck?.setVolume(v)
       set({ volume: v })
+    },
+
+    setLook(look) {
+      localStorage.setItem('rekkerd.look', look)
+      set({ look })
     },
 
     notify(text, kind = 'info') {

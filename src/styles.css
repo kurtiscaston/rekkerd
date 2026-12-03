@@ -208,6 +208,28 @@ body,
   justify-content: flex-end;
 }
 
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 999px;
+  background: rgba(20, 14, 10, 0.6);
+  border: 1px solid var(--faint);
+}
+.seg button {
+  font: 500 12px var(--font);
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.seg button.on {
+  background: var(--ink);
+  color: #120c08;
+}
+
 /* --------------------------------- modal --------------------------------- */
 
 .modal-backdrop {

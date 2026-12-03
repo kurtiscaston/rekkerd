@@ -58,6 +58,18 @@ Some limits come from Spotify, not from rekkerd:
   albums get the neutral "Mixed" lighting. You can choose a **Room vibe** for
   any record yourself; the choice is saved.
 
+## Looks
+
+The switch in the top bar changes how the room is rendered. You can also open
+it in a given look with `?look=toon` or `?look=real`.
+
+- **Classic:** the default warm, slightly grainy render.
+- **Cel-shaded:** toon materials with three light bands, flat fills instead of
+  wood and plaster textures, and ink outlines from a depth-and-colour edge pass.
+- **Ultra-real:** physical materials (lacquered wood, glossy sleeves, surface
+  grain as bump), reflections from a generated environment, ambient occlusion
+  (N8AO), depth of field, and a filmic grade. It is the heaviest on the GPU.
+
 ## How the lights work
 
 Each genre family (electronic, hip-hop, rock, metal, punk, pop, jazz, soul,
@@ -99,6 +111,7 @@ src/
     Lighting.tsx      light rig, wall shader, dust
     Ledge.tsx         recently-played wall ledge
     Room.tsx          walls, floor, credenza, speakers, lamp
+    looks.tsx         classic / cel-shaded / ultra-real material and effect swaps
   ui/Overlay.tsx      HTML overlay: top bar, record card, player bar
 ```
 

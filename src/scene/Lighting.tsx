@@ -75,7 +75,9 @@ export function Lights() {
     const roomK = 1 - d * p.dim
     let lampK = roomK
     if (p.style === 'flicker') lampK = Math.max(roomK, d * (0.28 + 0.1 * Math.sin(t * 9.1) * Math.sin(t * 3.7) + 0.15 * f.mid))
-    if (hemi.current) hemi.current.intensity = 0.25 + 0.55 * roomK
+    const look = useStore.getState().look
+    const fill = look === 'toon' ? 1.5 : look === 'real' ? 0.45 : 1
+    if (hemi.current) hemi.current.intensity = (0.25 + 0.55 * roomK) * fill
     if (lamp.current) lamp.current.intensity = 9 * lampK
     lampShadeMat.emissiveIntensity = 0.1 + 1.6 * lampK
     if (moon.current) moon.current.intensity = 0.25 + 0.2 * d
